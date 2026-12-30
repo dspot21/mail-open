@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Call</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f4,#0f1419);--ink:light-dark(#1f2428,#eef1f2);--mute:light-dark(#68737a,#9aa6ad);--go:light-dark(#3b8a62,#62b58b);--fill:light-dark(#fff,#182028)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;padding:32px 20px;max-width:560px;margin:auto}
+h1{font-size:28px;margin:0 0 8px}
+p{color:var(--mute);margin:0 0 20px}
+a.btn,button{display:block;width:100%;text-align:center;font:600 17px inherit;font-family:inherit;padding:14px;border-radius:14px;border:0;margin:0 0 12px;cursor:pointer;text-decoration:none}
+a.btn{background:var(--go);color:#fff}
+button{background:var(--fill);color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>Calling…</h1>
+<p id="note">If the Phone app doesn't open on its own, tap the button.</p>
+<a class="btn" id="go" href="#">Call</a>
+<button id="cp" type="button">Copy the number</button>
+<script>
+{
+  // The number travels after "#", which the browser never sends to the server. Nothing is stored or sent anywhere.
+  const p = new URLSearchParams(location.hash.slice(1));
+  const raw = (p.get("tel") || "").trim();
+  // Keep digits and a leading +; "x123" or "ext 123" becomes a pause and the extension.
+  const m = raw.match(/^(.*?)(?:\s*(?:x|ext\.?|extension)\s*(\d+))?$/i);
+  let digits = (m[1] || "").replace(/[^\d+]/g, "");
+  if (/^\d{10}$/.test(digits)) digits = "+1" + digits;
+  else if (/^1\d{10}$/.test(digits)) digits = "+" + digits;
+  const tel = digits ? "tel:" + digits + (m[2] ? "," + m[2] : "") : "";
+  const go = document.getElementById("go"), cp = document.getElementById("cp");
+  if (!tel) {
+    document.querySelector("h1").textContent = "No number here";
+    document.getElementById("note").textContent = "This page starts a phone call from a link. This link had no number.";
+    go.hidden = true; cp.hidden = true;
+  } else {
+    go.href = tel;
+    go.textContent = "Call " + raw;
+    cp.addEventListener("click", async e => {
+      try { await navigator.clipboard.writeText(raw); e.target.textContent = "Copied"; }
+      catch (err) { e.target.textContent = "Couldn't copy"; }
+    });
+    setTimeout(() => { location.href = tel; }, 50);
+  }
+}
+</script>
+</body>
+</html>
